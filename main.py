@@ -88,10 +88,12 @@ def sr(B,K,W,G,sd,q,ply,dep,a,b,nd):
   if a>=b:break
  return (0,1) if stop else (best,0)
 def choose(pos,legal):
- if len(legal)<2:return legal[0]
- st=ld(pos);order=sorted(legal);done=None
+ if not legal:return ""
+ fb=min(legal)
+ if len(legal)<2:return fb
+ st=ld(pos);nd=[0,NODE_BUDGET];order=sorted(legal);done=None
  for dep in range(1,10):
-  nd,al,trial,bad=[0,NODE_BUDGET],-10**9,[],0
+  al,trial,bad=-10**9,[],0
   for p in order:
    sc,ab=sr(*go(*st,p),1,dep-1,-10**9,-al,nd)
    if ab:bad=1;break
@@ -99,8 +101,7 @@ def choose(pos,legal):
   if bad or not trial:break
   trial.sort(key=lambda t:-t[1]);order=[p for p,_ in trial];done=trial
   if trial[0][1]>90000:break
- top=done[0][1];best=min(a for a,s in done if s==top)
- return best if best in legal else legal[0]
+ return min(a for a,s in done if s==done[0][1]) if done else fb
 def post(path,body):
  req=urllib.request.Request(U+path,json.dumps(body).encode(),{"content-type":"application/json"})
  try:
